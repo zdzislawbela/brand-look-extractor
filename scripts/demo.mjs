@@ -1,4 +1,5 @@
-// Builds the demo (library modules and sample sites copied next to it) and, unless --build, serves it locally.
+// Builds the demo (library modules and sample sites copied next to it) and, unless --build, serves it locally,
+// with /api/fetch answered by the same function Vercel runs.
 import { cpSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
@@ -13,7 +14,13 @@ if (process.argv.includes("--build")) process.exit(0);
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
 const port = Number(process.env.PORT ?? 5173);
-createServer((req, res) => {
+const { GET } = await import("../api/fetch.js");
+createServer(async (req, res) => {
+  if (req.url.startsWith("/api/fetch")) {
+    const answer = await GET(new Request(new URL(req.url, `http://localhost:${port}`), { headers: { "x-real-ip": req.socket.remoteAddress ?? "local" } }));
+    res.writeHead(answer.status, Object.fromEntries(answer.headers)).end(await answer.text());
+    return;
+  }
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
   let file = join(demo, path);
   try {

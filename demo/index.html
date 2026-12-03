@@ -11,15 +11,24 @@
   <main>
     <header class="top">
       <h1>Brand Look Extractor</h1>
-      <p class="lead">Colors with their share, fonts, logo, name and tagline, read from HTML and CSS with plain heuristics. Runs in your browser; nothing is sent anywhere.</p>
+      <p class="lead">Colors with their share, fonts, logo, name and tagline, read from HTML and CSS with plain heuristics. The reading runs in your browser. For a web address, a small server function fetches the page and its stylesheets as text, because browsers can't read other sites directly.</p>
     </header>
 
     <section class="input" aria-label="Input">
       <div class="tabs" role="tablist">
-        <button role="tab" id="tab-sample" aria-selected="true" aria-controls="pane-sample">Sample site</button>
+        <button role="tab" id="tab-url" aria-selected="true" aria-controls="pane-url">Web address</button>
+        <button role="tab" id="tab-sample" aria-selected="false" aria-controls="pane-sample">Sample site</button>
         <button role="tab" id="tab-paste" aria-selected="false" aria-controls="pane-paste">Paste HTML and CSS</button>
       </div>
-      <div id="pane-sample" role="tabpanel" aria-labelledby="tab-sample">
+      <form id="pane-url" role="tabpanel" aria-labelledby="tab-url">
+        <label for="url">Web address</label>
+        <div class="url-row">
+          <input id="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" required>
+          <button class="primary" id="go" type="submit">Read the look</button>
+        </div>
+        <p class="hint">Only what the server sends is read: no JavaScript runs, so a page built entirely in the browser shows little. Some sites refuse to be read by servers; then paste their HTML and CSS instead.</p>
+      </form>
+      <div id="pane-sample" role="tabpanel" aria-labelledby="tab-sample" hidden>
         <div class="samples" id="samples"></div>
         <p class="hint">Made-up brands written for the tests. Each page also carries plugin, preset and framework colors the extractor should ignore.</p>
       </div>

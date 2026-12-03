@@ -10,7 +10,15 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "allowJs": true,
+    "checkJs": true
   },
-  "include": ["src", "test"]
+  "include": [
+    "src",
+    "test",
+    "api"
+  ]
 }
