@@ -1,0 +1,45 @@
+{
+  "name": "brand-look-extractor",
+  "version": "0.1.0",
+  "description": "Read a website's brand look (colors with their share, fonts, logo, name and tagline) from its HTML and CSS, with plain heuristics and no AI.",
+  "license": "MIT",
+  "author": "Zdzisław Bela",
+  "type": "module",
+  "bin": {
+    "brand-look": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "start": "node src/cli.ts",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "brand",
+    "colors",
+    "palette",
+    "fonts",
+    "css",
+    "design",
+    "cli"
+  ],
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "5.9"
+  }
+}
