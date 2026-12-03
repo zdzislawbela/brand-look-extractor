@@ -1,0 +1,33 @@
+# Deploys the demo to GitHub Pages. Pages on a private repository needs a paid plan, so this runs only by hand
+# and only on a public repository. To turn it on once the repository is public: enable this workflow in the
+# Actions tab, set Settings > Pages > Source to "GitHub Actions", and optionally add `push: branches: [main]` below.
+name: pages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run demo:build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo
+      - id: deployment
+        uses: actions/deploy-pages@v4

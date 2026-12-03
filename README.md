@@ -3,6 +3,8 @@
 Read a website's brand look from its HTML and CSS: the main **colors with their share**, the **fonts** it chose,
 its **logo**, and its **name and tagline**. Plain heuristics, no AI, no headless browser.
 
+![The demo reading a sample site: name, tagline, colors by share, fonts](docs/demo.png)
+
 ```sh
 npx brand-look example.com
 npx brand-look ./saved-page.html
@@ -65,6 +67,21 @@ const offline = readLook(html, [css1, css2], "https://example.com/"); // pure: b
 
 `extractPalette(rgbaPixels)` does the same job for an image you have already decoded (a logo, a screenshot, a
 moodboard): up to 8 main colors, most used first, with near white and near black flagged as `plain`.
+
+## Demo
+
+A static page in `demo/` runs the same code in the browser: pick one of the sample sites or paste your own HTML
+and CSS, and see the swatches with their share, the fonts, the logo, the name and tagline, and the raw JSON.
+Nothing leaves the browser.
+
+```sh
+npm run demo     # builds and serves it on http://localhost:5173
+```
+
+`.github/workflows/pages.yml` deploys it to GitHub Pages. It runs only by hand and only on a public repository;
+the steps to turn it on are at the top of that file.
+
+<img src="docs/demo-phone.png" alt="The demo on a phone" width="300">
 
 ## Example output
 

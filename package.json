@@ -27,7 +27,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
     "start": "node src/cli.ts",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "demo": "npm run build && node scripts/demo.mjs",
+    "demo:build": "npm run build && node scripts/demo.mjs --build"
   },
   "keywords": [
     "brand",

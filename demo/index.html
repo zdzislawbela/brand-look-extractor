@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brand Look Extractor</title>
+  <meta name="description" content="Read a page's brand colors, fonts, logo and name from its HTML and CSS, in your browser.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="top">
+      <h1>Brand Look Extractor</h1>
+      <p class="lead">Colors with their share, fonts, logo, name and tagline, read from HTML and CSS with plain heuristics. Runs in your browser; nothing is sent anywhere.</p>
+    </header>
+
+    <section class="input" aria-label="Input">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-sample" aria-selected="true" aria-controls="pane-sample">Sample site</button>
+        <button role="tab" id="tab-paste" aria-selected="false" aria-controls="pane-paste">Paste HTML and CSS</button>
+      </div>
+      <div id="pane-sample" role="tabpanel" aria-labelledby="tab-sample">
+        <div class="samples" id="samples"></div>
+        <p class="hint">Made-up brands written for the tests. Each page also carries plugin, preset and framework colors the extractor should ignore.</p>
+      </div>
+      <div id="pane-paste" role="tabpanel" aria-labelledby="tab-paste" hidden>
+        <label for="html">HTML</label>
+        <textarea id="html" rows="6" spellcheck="false"></textarea>
+        <label for="css">CSS</label>
+        <textarea id="css" rows="6" spellcheck="false"></textarea>
+        <button class="primary" id="read">Read the look</button>
+      </div>
+    </section>
+
+    <section class="result" id="result" aria-live="polite"></section>
+
+    <details class="raw">
+      <summary>Raw JSON</summary>
+      <pre id="json"></pre>
+    </details>
+  </main>
+  <footer>MIT licensed. The same code runs as a CLI: <code>brand-look &lt;url|file.html&gt;</code>.</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
