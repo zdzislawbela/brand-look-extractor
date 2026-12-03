@@ -1,0 +1,10 @@
+/* Plugins: a slider, a lightbox and a cookie banner, each in its own vendor's colors. */
+:root { --swiper-theme-color: #007aff; }
+.swiper-button-next, .swiper-button-prev { color: var(--swiper-theme-color); }
+.swiper-pagination-bullet-active { background: #007aff; }
+.glightbox-clean .gnext { background-color: #5a5aff; }
+.cky-consent-bar { background: #1863dc; color: #ffffff; border-color: #1863dc; }
+.cky-btn-accept { background: #1863dc; }
+#cookie-notice .cn-button { background: #00a99d; }
+@font-face { font-family: "Font Awesome 6 Free"; src: url(fa.woff2); }
+.fa { font-family: "Font Awesome 6 Free"; }

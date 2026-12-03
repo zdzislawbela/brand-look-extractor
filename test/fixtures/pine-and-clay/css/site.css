@@ -1,0 +1,16 @@
+/* One @font-face per weight: the family is what the names share. */
+@font-face { font-family: "fraunces-regular"; src: url(f-400.woff2); }
+@font-face { font-family: "fraunces-bold"; src: url(f-700.woff2); }
+@font-face { font-family: "BrushHand-Base"; src: url(b1.woff2); }
+@font-face { font-family: "BrushHand-Stripes"; src: url(b2.woff2); }
+body { font-family: "fraunces-regular", serif; background: #fbfaf7; color: #333; }
+h1 { font-family: "fraunces-bold", serif; }
+h2 { font-family: "fraunces-bold", serif; }
+.script { font-family: "BrushHand-Base"; }
+.script-stripes { font-family: "BrushHand-Stripes"; }
+.hero { background: #9fd8cb; }
+.card { border-top: 4px solid #9fd8cb; }
+.button { background: #9fd8cb; color: #1b3a35; }
+.button:hover { background: #9ed6c9; }
+.footer { background: #1b3a35; color: #9fd8cb; }
+.note { color: #d98e73; }

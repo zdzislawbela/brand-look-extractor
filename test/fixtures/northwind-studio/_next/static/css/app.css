@@ -1,0 +1,12 @@
+/* A Next.js build: hashed font names, a system stack on the body, the brand color in a few places. */
+@font-face { font-family: "__Inter_d65c78"; src: url(inter.woff2); }
+@font-face { font-family: "__Inter_Fallback_d65c78"; src: local("Arial"); }
+.__className_d65c78 { font-family: "__Inter_d65c78", "__Inter_Fallback_d65c78"; }
+html { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111111; }
+.cta { background: rgb(91 60 196); color: #fff; }
+.cta:hover { background: hsl(254, 53%, 47%); }
+.tag { border: 1px solid #5b3cc4; color: #5b3cc4; }
+.highlight { background: #ffb703; }
+.muted { color: rgba(17, 17, 17, 0.4); }
+.overlay { background: #5b3cc420; }
+.icon { font-family: "Material Symbols Outlined"; }

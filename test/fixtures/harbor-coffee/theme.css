@@ -1,0 +1,21 @@
+/* A WordPress theme: the brand's two colors, used everywhere, plus the preset palette every site ships. */
+:root {
+  --wp--preset--color--vivid-red: #cf2e2e;
+  --wp--preset--color--vivid-cyan-blue: #0693e3;
+  --wp--preset--color--luminous-vivid-amber: #fcb900;
+  --brand-color: #b5452b;
+  --accent: #1f6f78;
+}
+body { font-family: "Work Sans", sans-serif; color: #2b2b2b; background: #fffdf8; }
+h1, h2, h3 { font-family: "Lora", Georgia, serif; color: var(--brand-color); }
+a { color: var(--brand-color); }
+a:hover { color: #b3442a; }
+.button { background-color: var(--brand-color); color: #ffffff; border: 2px solid #b5452b; }
+.button--alt { background-color: var(--accent); color: #ffffff; }
+.badge { background: #1f6f78; }
+footer { background: #1f6f78; color: #f4efe6; }
+.has-vivid-red-color { color: var(--wp--preset--color--vivid-red); }
+.has-vivid-cyan-blue-color { color: var(--wp--preset--color--vivid-cyan-blue); }
+.has-luminous-vivid-amber-background-color { background-color: var(--wp--preset--color--luminous-vivid-amber); }
+.alert-success { color: #3c763d; background: #dff0d8; }
+.alert-danger { color: #a94442; background: #f2dede; }
