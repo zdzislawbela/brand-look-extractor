@@ -41,6 +41,10 @@ async function readSample(id) {
   return { look, logoSrc: look.logo ? local(id, look.logo) : null };
 }
 
+/** Each read takes a ticket; only the latest one may draw, so a slow sample can't cover a newer result. */
+let ticket = 0;
+const draw = (n, fn) => n === ticket && fn();
+
 function render({ look, logoSrc }) {
   const r = report(look);
   const out = $("result");
@@ -85,10 +89,12 @@ function showError(e) {
 
 async function pick(id) {
   for (const b of $("samples").children) b.setAttribute("aria-pressed", String(b.dataset.id === id));
+  const n = ++ticket;
   try {
-    render(await readSample(id));
+    const look = await readSample(id);
+    draw(n, () => render(look));
   } catch (e) {
-    showError(e);
+    draw(n, () => showError(e));
   }
 }
 
@@ -127,11 +133,13 @@ $("pane-url").onsubmit = async (e) => {
   const address = $("url").value.trim();
   if (!address) return;
   $("go").disabled = true;
+  const n = ++ticket;
   $("result").replaceChildren(el("p", { className: "empty", textContent: "Reading the page and its stylesheets…" }));
   try {
-    render(await readUrl(address));
+    const look = await readUrl(address);
+    draw(n, () => render(look));
   } catch (err) {
-    showError(err);
+    draw(n, () => showError(err));
   } finally {
     $("go").disabled = false;
   }
@@ -147,6 +155,7 @@ h1 { font-family: "Playfair Display", serif; color: var(--brand-color); }
 .tag { background: #f2c14e; }
 .swiper-button-next { color: #007aff; }`;
 $("read").onclick = () => {
+  ++ticket;
   try {
     render({ look: { url: "https://pasted.example/", ...readLook($("html").value, [$("css").value], "https://pasted.example/") }, logoSrc: null });
   } catch (e) {

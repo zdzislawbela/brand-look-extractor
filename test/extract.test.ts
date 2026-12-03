@@ -71,3 +71,21 @@ test("an SVG logo's fills weigh more than a single CSS use", () => {
   assert.equal(without.colors[0].hex, "#e63946");
   assert.equal(withLogo.colors[0].hex, "#1d3557");
 });
+
+test("fonts: code stacks and one-glyph patch faces are not the brand's type", () => {
+  const css = `@font-face{font-family:Noto Sans Backtick Fix;src:local(Arial);unicode-range:U+60}
+@font-face{font-family:"Mona Sans";src:url(mona.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:Cyrillic Only;src:url(c.woff2);unicode-range:U+0400-04FF}
+body{font-family:"Noto Sans Backtick Fix","Mona Sans",sans-serif}
+h1{font-family:"Noto Sans Backtick Fix","Mona Sans",sans-serif}
+code,pre{font-family:SFMono-Regular,Consolas,"Liberation Mono",monospace}
+kbd{font-family:"Source Code Pro",monospace}
+.ru{font-family:"Cyrillic Only",serif}`;
+  assert.deepEqual(readLook("<title>x</title>", [css], "https://x.example/").fonts, ["Mona Sans"]);
+});
+
+test("logo: a long alt that only mentions a logo is a photo, a short one names the logo", () => {
+  const photo = `<img alt="Aerial view of a street where the crosswalks imitate the Acme logo." src="/street-photo.png">`;
+  assert.equal(logoUrl(`${photo}<link rel="icon" href="/favicon.png">`, "https://acme.example/"), "https://acme.example/favicon.png");
+  assert.equal(logoUrl(`${photo}<img alt="Acme logo" src="/a.png">`, "https://acme.example/"), "https://acme.example/a.png");
+});

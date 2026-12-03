@@ -51,17 +51,44 @@ export function fontName(raw: string): string | null {
   return n;
 }
 
+/** Families whose every @font-face covers no Latin letters: patches for one glyph (GitHub's "Noto Sans Backtick
+ * Fix" is U+60 only) or a script the brand font lacks. They open stacks but are not the brand's type. */
+export function patchFonts(css: string[]): Set<string> {
+  const latin = new Map<string, boolean>();
+  for (const block of css.join("\n").matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
+    const fam = /font-family\s*:\s*([^;]+)/i.exec(block[1]);
+    const name = fam && fontName(fam[1]);
+    if (!name) continue;
+    const range = /unicode-range\s*:\s*([^;]+)/i.exec(block[1]);
+    latin.set(name, (latin.get(name) ?? false) || !range || coversLetterA(range[1]));
+  }
+  return new Set([...latin].filter(([, l]) => !l).map(([n]) => n));
+}
+
+/** Whether a unicode-range ("U+0000-00FF, U+0131", "U+00??") includes "a" (U+61). */
+function coversLetterA(range: string): boolean {
+  return range.split(",").some((part) => {
+    const m = /u\+([0-9a-f?]+)(?:-([0-9a-f]+))?/i.exec(part.trim());
+    if (!m) return false;
+    const lo = parseInt(m[1].replace(/\?/g, "0"), 16);
+    const hi = m[2] ? parseInt(m[2], 16) : parseInt(m[1].replace(/\?/g, "f"), 16);
+    return lo <= 0x61 && 0x61 <= hi;
+  });
+}
+
 /** The first real font of a stack ("'Playfair Display', Georgia, serif" → "Playfair Display"); var() resolved. */
-function firstFont(value: string, vars: Map<string, string>, depth = 0): string | null {
+function firstFont(value: string, vars: Map<string, string>, skip: Set<string> = new Set(), depth = 0): string | null {
   const v = /^var\((--[\w-]+)(?:,([^)]*))?\)/.exec(value.trim());
   if (v && depth < 4) {
     const def = vars.get(v[1]) ?? v[2];
-    return def ? firstFont(def, vars, depth + 1) : null;
+    return def ? firstFont(def, vars, skip, depth + 1) : null;
   }
   if (SYSTEM.test(value.trim())) return null;
+  // A stack that ends in monospace sets code samples, not the brand's type.
+  if (/(^|,)\s*monospace\s*$/i.test(value)) return null;
   for (const part of value.split(",")) {
     const n = fontName(part);
-    if (n) return n;
+    if (n && !skip.has(n)) return n;
   }
   return null;
 }
@@ -143,7 +170,9 @@ export function logoUrl(html: string, base: string): string | null {
   for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
     const t = m[0];
     const src = [attr(t, "src"), attr(t, "data-src"), attr(t, "data-lazy-src")].map(abs).find(Boolean) ?? null;
-    if (src && !BADGE.test(new URL(src).pathname) && /logo/i.test(`${attr(t, "class") ?? ""} ${attr(t, "id") ?? ""} ${attr(t, "alt") ?? ""} ${src}`)) return src;
+    // A short alt names the image ("Acme logo"); a long one describes a photo that may only mention a logo.
+    const alt = attr(t, "alt") ?? "";
+    if (src && !BADGE.test(new URL(src).pathname) && /logo/i.test(`${attr(t, "class") ?? ""} ${attr(t, "id") ?? ""} ${alt.length <= 40 ? alt : ""} ${src}`)) return src;
   }
   const icons = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]);
   for (const want of [/apple-touch-icon/, /(^|\s)icon(\s|$)/]) {
@@ -195,13 +224,14 @@ export function readLook(html: string, css: string[], base: string, logoSvg: str
   if (themeHex) add(themeHex, W.theme);
   for (const [name, value] of vars) if (BRAND_VAR.test(name) && !FOREIGN.test(name)) for (const c of colorsIn(resolve(value))) add(c, W.brandVar);
 
+  const patches = patchFonts(css.concat(inlineCss(html)));
   const fontCount = new Map<string, number>();
   const addFont = (n: string, w: number) => fontCount.set(n, (fontCount.get(n) ?? 0) + w);
   for (const d of decls) {
     if (FOREIGN.test(d.selector)) continue;
     if (PAINT.test(d.prop)) for (const c of colorsIn(resolve(d.value))) add(c, W.paint);
     if (d.prop === "font-family") {
-      const f = firstFont(d.value, vars);
+      const f = firstFont(d.value, vars, patches);
       if (f) addFont(f, 1);
     }
   }
