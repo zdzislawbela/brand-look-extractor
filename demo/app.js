@@ -97,12 +97,45 @@ for (const s of SAMPLES) {
   $("samples").lastChild.dataset.id = s.id;
 }
 
-for (const [tab, pane] of [["tab-sample", "pane-sample"], ["tab-paste", "pane-paste"]]) {
+const TABS = [["tab-url", "pane-url"], ["tab-sample", "pane-sample"], ["tab-paste", "pane-paste"]];
+for (const [tab, pane] of TABS) {
   $(tab).onclick = () => {
-    for (const t of ["tab-sample", "tab-paste"]) $(t).setAttribute("aria-selected", String(t === tab));
-    for (const p of ["pane-sample", "pane-paste"]) $(p).hidden = p !== pane;
+    for (const [t, p] of TABS) {
+      $(t).setAttribute("aria-selected", String(t === tab));
+      $(p).hidden = p !== pane;
+    }
   };
 }
+
+/** The page and its stylesheets through the demo's server function (api/fetch.js), then read here. */
+async function readUrl(address) {
+  let res;
+  try {
+    res = await fetch(`api/fetch?url=${encodeURIComponent(address)}`);
+  } catch {
+    throw new Error("The demo's server could not be reached. Check your connection and try again.");
+  }
+  const body = res.headers.get("content-type")?.includes("application/json") ? await res.json() : null;
+  if (!body) throw new Error("Reading a web address needs the demo's server function, and this copy of the demo has none. Paste the HTML and CSS instead.");
+  if (!res.ok) throw new Error(body.error ?? "That site could not be read.");
+  const look = { url: body.url, ...readLook(body.html, body.css, body.url) };
+  return { look, logoSrc: look.logo };
+}
+
+$("pane-url").onsubmit = async (e) => {
+  e.preventDefault();
+  const address = $("url").value.trim();
+  if (!address) return;
+  $("go").disabled = true;
+  $("result").replaceChildren(el("p", { className: "empty", textContent: "Reading the page and its stylesheets…" }));
+  try {
+    render(await readUrl(address));
+  } catch (err) {
+    showError(err);
+  } finally {
+    $("go").disabled = false;
+  }
+};
 
 $("html").value = `<title>Home | Red Door Bakery</title>
 <meta name="description" content="Sourdough and cinnamon buns, baked every morning.">

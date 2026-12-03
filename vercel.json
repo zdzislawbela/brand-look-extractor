@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run demo:build",
+  "outputDirectory": "demo",
+  "functions": {
+    "api/fetch.js": { "maxDuration": 30 }
+  }
+}

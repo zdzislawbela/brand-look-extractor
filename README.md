@@ -70,16 +70,31 @@ moodboard): up to 8 main colors, most used first, with near white and near black
 
 ## Demo
 
-A static page in `demo/` runs the same code in the browser: pick one of the sample sites or paste your own HTML
-and CSS, and see the swatches with their share, the fonts, the logo, the name and tagline, and the raw JSON.
-Nothing leaves the browser.
+A page in `demo/` runs the same code in the browser: paste a web address, pick one of the sample sites, or paste
+your own HTML and CSS, and see the swatches with their share, the fonts, the logo, the name and tagline, and the
+raw JSON.
+
+Browsers can't read other sites (CORS), so a web address goes through one small server function,
+`api/fetch.js`: `GET /api/fetch?url=…` answers `{ url, html, css: [] }` with the page and up to 10 of its
+stylesheets as text. The extraction still runs in the browser. Since visitors choose the address, the function
+guards it (`api/_guard.js`, tested in `test/guard.test.ts`):
+
+- only `http` and `https` on ports 80 and 443, no user name or password in the address;
+- the host name is resolved and every address checked inside the socket's own lookup, so the address checked is
+  the one connected to: loopback, private networks, link-local and cloud metadata, carrier NAT, multicast and
+  reserved ranges are refused, also when wrapped in IPv6 (`::ffff:10.0.0.1`, NAT64, 6to4);
+- redirects are followed by hand, at most 5, and every hop is checked again;
+- 8 seconds per request, the HTML cut at 2 MB and each stylesheet at 1 MB (after decompression), the whole answer
+  kept under Vercel's response limit;
+- 20 reads a minute per visitor, counted in memory per function instance.
 
 ```sh
-npm run demo     # builds and serves it on http://localhost:5173
+npm run demo     # builds and serves it on http://localhost:5173, /api/fetch included
 ```
 
-`.github/workflows/pages.yml` deploys it to GitHub Pages. It runs only by hand and only on a public repository;
-the steps to turn it on are at the top of that file.
+The demo is hosted on Vercel as one project: `vercel.json` builds the static page into `demo/` and deploys
+`api/fetch.js` next to it. `.github/workflows/pages.yml` can still put the static page on GitHub Pages by hand;
+there the web address tab says it needs the server function, and samples and pasting work as before.
 
 <img src="docs/demo-phone.png" alt="The demo on a phone" width="300">
 
