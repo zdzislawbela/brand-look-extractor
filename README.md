@@ -3,6 +3,8 @@
 Read a website's brand look from its HTML and CSS: the main **colors with their share**, the **fonts** it chose,
 its **logo**, and its **name and tagline**. Plain heuristics, no AI, no headless browser.
 
+**Try it: [brand-look-extractor.vercel.app](https://brand-look-extractor.vercel.app)**: paste a web address and see its look.
+
 ![The demo reading a sample site: name, tagline, colors by share, fonts](docs/demo.png)
 
 ```sh
@@ -70,7 +72,7 @@ moodboard): up to 8 main colors, most used first, with near white and near black
 
 ## Demo
 
-A page in `demo/` runs the same code in the browser: paste a web address, pick one of the sample sites, or paste
+Live at [brand-look-extractor.vercel.app](https://brand-look-extractor.vercel.app). A page in `demo/` runs the same code in the browser: paste a web address, pick one of the sample sites, or paste
 your own HTML and CSS, and see the swatches with their share, the fonts, the logo, the name and tagline, and the
 raw JSON.
 
