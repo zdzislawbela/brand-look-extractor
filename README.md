@@ -127,6 +127,24 @@ black or white, whichever has more WCAG contrast on that color, and `contrast` i
 
 ## How it works
 
+```mermaid
+flowchart LR
+  in["web address<br>or .html file"] --> load["load.ts<br>HTML, up to 6 stylesheets,<br>SVG logo"]
+  demo["browser demo"] --> api["api/fetch.js<br>guarded fetch"] --> read
+  load --> read["readLook()<br>pure, no network"]
+  read --> css["extract.ts<br>flatten CSS,<br>resolve var()"]
+  css --> colors["color.ts<br>weigh, drop noise,<br>merge near colors"]
+  css --> fonts["fonts<br>first real family"]
+  read --> who["logo, name,<br>tagline"]
+  colors --> report["report.ts<br>hue groups,<br>text color, contrast"]
+  fonts --> report
+  who --> report
+  report --> out["JSON"]
+```
+
+`readLook()` takes text in and gives a look out, so the same code runs in the CLI, in tests and in the browser
+demo; only the loading differs.
+
 1. **Fetch** (`src/load.ts`): the HTML, the first 6 stylesheets it links (`rel="stylesheet"` or a style preload),
    and the logo when it is an SVG. Plain `fetch`, size caps and a timeout; JavaScript is never run.
 2. **Flatten CSS** (`src/extract.ts`): every innermost `selector { … }` block becomes declarations, with `@media`
@@ -156,6 +174,29 @@ npm run typecheck
 The fixtures in `test/fixtures` are synthetic pages written for these tests: a WordPress cafe full of plugin
 colors, a Next.js studio with hashed font names and an SVG logo, and a Bootstrap workshop that loads one
 `@font-face` per weight. They use `.example` hosts and made-up brands. CI runs the suite on Node 22 and 24.
+
+## Design decisions
+
+- **Read the CSS, don't render the page.** No headless browser keeps a read under a second, free and the same
+  every time. The price: colors a script adds after load are missed. For a brand look that is rare, because a
+  brand's colors live in its stylesheet.
+- **A pure core.** Loading and reading are separate, so every rule is tested on fixed HTML and CSS without the
+  network, and the browser demo reuses the core as it is.
+- **Count what paints, not what is defined.** Theme and framework presets define many colors they never use,
+  so only declarations that paint count, weighted by where they come from (see above).
+- **A guarded fetch for the demo.** Visitors type the address, so the one server function checks every address
+  it connects to and every redirect, to keep it from reaching private networks.
+- **Synthetic fixtures only.** The test sites are written for the tests, with made-up brands on `.example`
+  hosts, so no real company's page sits in the repository.
+- **No runtime dependencies.** Node 22.18 runs the TypeScript directly; `tsc` only checks types and builds.
+
+## How it was built
+
+The code, the tests and this README were written by Claude Code agents, not typed by hand. They ran in
+[Tuned Team](https://github.com/zdzislawbela/tunedteam), a director agent and specialist agents in tmux. The
+owner set the goal and the rules (heuristics, no AI, synthetic test sites, MIT) and fed back what real sites
+did wrong; each change was made on its own branch and merged once the type check and the tests passed. Reading
+brand looks started as a step in a SaaS product; this repository is a standalone copy of that step, with nothing else from the product.
 
 ## License
 
